@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STARFALL SALVAGE</title>
+<style>
+* { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; min-width: 320px; min-height: 100%; overflow-x: hidden; background: #050913; color: #eaf6ff; font-family: Arial, Helvetica, sans-serif; }
+body { min-height: 100vh; }
+button { font: inherit; cursor: pointer; }
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: 30px; min-height: 88px; padding: 12px 28px; background: #0a1221; border-bottom: 1px solid #19304a; }
+.brand { min-width: 235px; font-size: 27px; line-height: 1; font-weight: 900; letter-spacing: .12em; color: #eaf6ff; }
+.brand b { color: #56f1d0; }
+.meters { display: flex; gap: 28px; align-items: center; flex: 1; }
+.meter { min-width: 112px; }
+.meter span { display: block; color: #8ea6c2; font-size: 14px; font-weight: 800; letter-spacing: .16em; }
+.meter strong { display: block; margin-top: 3px; font-size: 31px; line-height: 1; color: #f5fbff; }
+.meter.salvage strong { color: #58f0cf; }
+.meter.fuel strong { color: #ffcc69; }
+.meter.hull strong { color: #ff768c; }
+.voyage { font-size: 20px; font-weight: 800; color: #b6c9df; white-space: nowrap; }
+.layout { width: min(100%, 1500px); margin: 0 auto; padding: 18px 22px 22px; display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; flex: 1; }
+.map-wrap { position: relative; min-height: 580px; height: calc(100vh - 128px); max-height: 820px; overflow: hidden; border: 1px solid #203850; border-radius: 18px; background: #070d1b; box-shadow: 0 18px 60px #0008; }
+#map { display: block; width: 100%; height: 100%; touch-action: none; }
+.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { background: #0b1423; border: 1px solid #1d344d; border-radius: 16px; padding: 18px; }
+.card h2 { margin: 0 0 12px; color: #78f3dc; font-size: 20px; letter-spacing: .13em; }
+.log { min-height: 205px; }
+#finds { display: flex; flex-direction: column; gap: 10px; }
+.find { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 9px 10px; border-radius: 10px; background: #111f31; font-size: 17px; }
+.find small { grid-column: 1 / -1; color: #91a9c3; font-size: 14px; }
+.find b { color: #f7ca72; }
+.empty { color: #91a9c3; font-size: 17px; line-height: 1.45; }
+.controls h2 { color: #ffcf75; }
+.power-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 17px; font-weight: 800; }
+input[type=range] { width: 100%; accent-color: #58efce; margin: 15px 0 17px; }
+.button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.action { min-height: 56px; border: 0; border-radius: 10px; font-size: 17px; font-weight: 900; letter-spacing: .08em; }
+#launch { grid-column: 1 / -1; color: #06131a; background: linear-gradient(100deg,#60f0cb,#8af0ff); }
+#burn { color: #ffe9bd; background: #3b2a20; border: 1px solid #a36134; }
+#new-voyage { color: #d9f8ff; background: #142c42; border: 1px solid #2d5875; }
+.hint { margin: 12px 0 0; color: #9ab0c9; font-size: 15px; line-height: 1.35; }
+.mission { font-size: 17px; line-height: 1.45; color: #ccdae9; }
+.mission b { color: #fff; }
+.overlay { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; background: #030712d9; backdrop-filter: blur(8px); }
+.overlay.hidden { display: none; }
+.modal { width: min(960px, 100%); max-height: 94vh; overflow: auto; padding: 34px 40px; border: 1px solid #2a526b; border-radius: 22px; background: linear-gradient(145deg,#101d31,#07101f 70%); box-shadow: 0 28px 100px #000b; }
+.modal:not(.hidden) { display: block; flex: 0 1 auto; width: min(960px, 100%); }
+.modal.hidden { display: none; }
+#end-panel { padding: 24px 30px; }
+#end-panel .result-list { margin-bottom: 8px; }
+.eyebrow { color: #64f4d3; font-size: 17px; font-weight: 900; letter-spacing: .24em; }
+#start-panel h1 { margin: 8px 0 12px; font-size: clamp(36px, 5vw, 64px); line-height: .95; letter-spacing: .035em; overflow-wrap: normal; }
+#interlude h1 { margin: 8px 0 12px; font-size: clamp(36px, 5vw, 64px); line-height: .95; letter-spacing: .035em; overflow-wrap: normal; }
+#end-panel h1 { font-size: clamp(30px, 3.8vw, 48px); }
+.modal h1 span { color: #5bf0d0; }
+.tagline { margin: 0 0 22px; color: #b4c6db; font-size: 22px; font-weight: 700; }
+.rulegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin: 18px 0; }
+.rule { padding: 13px 15px; border-left: 3px solid #54e5ce; border-radius: 8px; background: #111f31; color: #dce9f5; font-size: 17px; line-height: 1.36; }
+.rule strong { color: #fff; }
+.example { margin: 16px 0 22px; padding: 14px 17px; border: 1px solid #675431; border-radius: 10px; background: #251e16; color: #ffe2a3; font-size: 18px; font-weight: 700; }
+.primary { min-height: 58px; padding: 0 28px; border: 0; border-radius: 10px; background: #5cebd0; color: #07131a; font-weight: 1000; font-size: 20px; letter-spacing: .1em; }
+.result-total { color: #5df1d1; font-size: 42px; font-weight: 900; }
+.result-total { font-size: clamp(26px, 3.4vw, 42px); }
+.result-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 17px 0 16px; font-size: 18px; }
+.result-list div { padding: 9px 12px; border-radius: 8px; background: #142235; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .map-wrap { height: 64vh; min-height: 440px; } .side { display: grid; grid-template-columns: 1fr 1fr; } .log { grid-row: span 2; } .topbar { flex-wrap: wrap; } .brand { min-width: 100%; } }
+@media (max-width: 600px) { .meters { gap: 11px; } .meter { min-width: auto; } .meter strong { font-size: 24px; } .meter span { font-size: 11px; } .voyage { font-size: 16px; } .layout { padding: 10px; } .map-wrap { min-height: 390px; height: 52vh; } .side { display: flex; } .rulegrid { grid-template-columns: 1fr; } .modal { padding: 25px 22px; } .result-list { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="app">
+  <header class="topbar">
+    <div class="brand">STARFALL <b>SALVAGE</b></div>
+    <div class="meters">
+      <div class="meter salvage"><span>SALVAGE</span><strong id="salvage">000</strong></div>
+      <div class="meter fuel"><span>FUEL</span><strong id="fuel">100</strong></div>
+      <div class="meter hull"><span>HULL</span><strong id="hull">100%</strong></div>
+    </div>
+    <div class="voyage" id="voyage">VOYAGE 1 / 3</div>
+  </header>
+  <section class="layout">
+    <div class="map-wrap"><canvas id="map" aria-label="Starfall system map with ship, planets and gravity trajectory"></canvas></div>
+    <aside class="side">
+      <section class="card log"><h2>SALVAGE LOG</h2><div id="finds"></div></section>
+      <section class="card controls"><h2>FLIGHT PLAN</h2>
+        <div class="power-row"><label for="thrust">LAUNCH THRUST</label><strong id="power-value">60%</strong></div>
+        <input id="thrust" type="range" min="30" max="100" step="5" value="60">
+        <div class="button-row"><button class="action" id="launch">LAUNCH</button><button class="action" id="burn">BURN · 2</button><button class="action" id="new-voyage">NEXT VOYAGE</button></div>
+        <p class="hint" id="flight-hint">Drag the arrow or use ← →. Space launches. B burns toward your pointer.</p>
+      </section>
+      <section class="card mission"><h2>MISSION</h2><b>No shooting. No steering.</b><br>Plan the arc, ride gravity. Scan a glowing site ring; gather starfall shards along the way.</section>
+    </aside>
+  </section>
+</main>
+<div class="overlay" id="overlay">
+  <section class="modal" id="start-panel">
+    <div class="eyebrow">KESTREL STATION · DEEP SPACE SALVAGE CORPS</div>
+    <h1>STARFALL <span>SALVAGE</span></h1>
+    <p class="tagline">Plot a gravity slingshot. Watch the system answer.</p>
+    <div class="rulegrid">
+      <div class="rule"><strong>1 · PLAN</strong> Aim with the arrow keys or drag from Kestrel. Set thrust, then launch. The dotted arc predicts gravity.</div>
+      <div class="rule"><strong>2 · RIDE</strong> You never steer mid-flight. Gravity bends the path; burn toward a point (B) up to twice each voyage.</div>
+      <div class="rule"><strong>3 · SALVAGE</strong> Cross a planet's glowing site ring to scan its find. Skim bright shards for 40–300 credits.</div>
+      <div class="rule"><strong>4 · SURVIVE</strong> Star heat and belt rocks drain hull. Voyage ends at Kestrel, empty fuel, zero hull, or map edge.</div>
+    </div>
+    <div class="example">WORKED ARC · Aim past FERRUM — its gravity bends you onto the GLACIEM shard line.</div>
+    <p class="hint">3 voyages · 100 fuel and hull each · launch costs 10–30 fuel · each burn costs 15 · final score adds leftover fuel × 5.</p>
+    <button class="primary" id="start">BEGIN EXPEDITION</button>
+  </section>
+  <section class="modal hidden" id="interlude"><div class="eyebrow" id="interlude-kicker">VOYAGE COMPLETE</div><h1 id="interlude-title">RECOVERY</h1><p class="tagline" id="interlude-copy"></p><div class="result-list" id="interlude-list"></div><button class="primary" id="continue">NEXT VOYAGE</button></section>
+  <section class="modal hidden" id="end-panel"><div class="eyebrow">KESTREL SALVAGE REPORT · 3 VOYAGES</div><h1>EXPEDITION <span>COMPLETE</span></h1><p class="tagline">Final salvage score</p><div class="result-total" id="final-score">0 CREDITS</div><p class="tagline" id="best-voyage"></p><div class="result-list" id="final-list"></div><button class="primary" id="again">PLAY AGAIN</button></section>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
